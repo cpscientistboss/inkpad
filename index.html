@@ -178,12 +178,13 @@ button{font-family:var(--f);cursor:pointer}
 #canvas-wrap{flex:1;position:relative;overflow:hidden;background:var(--canvas);touch-action:none}
 #grid-canvas{position:absolute;inset:0;pointer-events:none}
 #draw-canvas{position:absolute;inset:0;touch-action:none;cursor:crosshair}
-#txt-ov{position:absolute;display:none;z-index:20;pointer-events:none}
+#txt-ov{position:absolute;display:none;z-index:20}
 #txt-ta{
-  border:1.5px dashed var(--gold);background:rgba(17,17,15,.92);
-  padding:5px 9px;font-size:16px;resize:none;outline:none;
-  border-radius:6px;color:var(--ink);min-width:160px;min-height:38px;
-  font-family:var(--f);pointer-events:all;
+  border:1.5px dashed var(--gold);background:rgba(17,17,15,.95);
+  padding:8px 12px;font-size:16px;resize:both;outline:none;
+  border-radius:6px;color:var(--ink);min-width:200px;min-height:44px;
+  font-family:var(--f);touch-action:auto;-webkit-user-select:text;user-select:text;
+  box-shadow:0 4px 24px rgba(0,0,0,.5);
 }
 #empty-hint{
   position:absolute;inset:0;display:flex;flex-direction:column;
@@ -382,7 +383,7 @@ button{font-family:var(--f);cursor:pointer}
     <div id="canvas-wrap">
       <canvas id="grid-canvas"></canvas>
       <canvas id="draw-canvas"></canvas>
-      <div id="txt-ov"><textarea id="txt-ta" rows="2" spellcheck="false"></textarea></div>
+      <div id="txt-ov"><textarea id="txt-ta" rows="2" spellcheck="false" autocomplete="off"></textarea></div>
       <div id="empty-hint">
         <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.2"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><polyline points="14 2 14 8 20 8"/><line x1="16" y1="13" x2="8" y2="13"/><line x1="16" y1="17" x2="8" y2="17"/><polyline points="10 9 9 9 8 9"/></svg>
         <p>Select a notebook<br/>and add a page to start</p>
@@ -695,7 +696,7 @@ function getXY(e){
 
 function onDown(e){
   if(!getActivePg()){setStatus('select a page first');return;}
-  if(tool==='text'){doText(e);return;}
+  if(tool==='text'){e.preventDefault();doText(e);return;}
   e.preventDefault();
   drawing=true;
   canvas.setPointerCapture(e.pointerId);
@@ -713,6 +714,7 @@ function onMove(e){
   const {x,y}=getXY(e);
   pts.push({x,y});
   if(tool==='eraser'){
+    applyStyle();
     ctx.lineTo(x,y);
     ctx.stroke();
     ctx.beginPath();
@@ -743,8 +745,7 @@ function onUp(e){
 function applyStyle(){
   ctx.globalCompositeOperation='source-over';
   if(tool==='eraser'){
-    ctx.globalCompositeOperation='destination-out';
-    ctx.strokeStyle='rgba(0,0,0,1)';
+    ctx.strokeStyle='#13120f';
     ctx.lineWidth=size*6;
     ctx.lineCap='round';ctx.lineJoin='round';
   } else if(tool==='marker'){
@@ -766,7 +767,7 @@ function doText(e){
   const {x,y}=getXY(e);
   const ov=document.getElementById('txt-ov');
   const ta=document.getElementById('txt-ta');
-  ov.style.cssText=`display:block;left:${x}px;top:${y}px;pointer-events:all`;
+  ov.style.cssText=`display:block;left:${x}px;top:${y}px;`;
   ta.style.fontSize=Math.max(14,size*4)+'px';
   ta.style.color=color;
   ta.value='';ta.focus();txtActive=true;
